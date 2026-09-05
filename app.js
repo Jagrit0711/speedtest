@@ -50,6 +50,7 @@ const $$ = sel => document.querySelectorAll(sel);
 
 const DOM = {
   bgCanvas:       $('bg-canvas'),
+  gaugeWrap:      $('gauge-wrap'),
   gaugeCanvas:    $('gauge-canvas'),
   gaugeSpeed:     $('gauge-speed'),
   gaugePhase:     $('gauge-phase'),
@@ -740,13 +741,21 @@ function exportCSV() {
 
 /* ── Canvas: Gauge ────────────────────────────────────────── */
 const gaugeCtx  = DOM.gaugeCanvas.getContext('2d');
-const GAUGE_W   = 380, GAUGE_H = 380;
 const DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+function resizeGauge() {
+  if (!DOM.gaugeWrap || !DOM.gaugeCanvas) return;
+  const rect = DOM.gaugeWrap.getBoundingClientRect();
+  const size = Math.max(200, Math.min(380, Math.round(rect.width || 360)));
+  DOM.gaugeCanvas.width  = size * DPR;
+  DOM.gaugeCanvas.height = size * DPR;
+  drawGauge(ST.gaugeAnimVal || 0);
+}
 
 function drawGauge(speedMbps) {
   const canvas = DOM.gaugeCanvas;
   const ctx    = gaugeCtx;
-  const W = GAUGE_W * DPR, H = GAUGE_H * DPR;
+  const W = canvas.width, H = canvas.height;
   ctx.clearRect(0, 0, W, H);
 
   const cx = W / 2, cy = H / 2;
@@ -880,11 +889,8 @@ function drawGauge(speedMbps) {
 }
 
 // Init gauge
-DOM.gaugeCanvas.width  = GAUGE_W * DPR;
-DOM.gaugeCanvas.height = GAUGE_H * DPR;
-DOM.gaugeCanvas.style.width  = GAUGE_W + 'px';
-DOM.gaugeCanvas.style.height = GAUGE_H + 'px';
-drawGauge(0);
+window.addEventListener('resize', resizeGauge, { passive: true });
+resizeGauge();
 
 /* ── Canvas: Live Speed Graph ─────────────────────────────── */
 function drawGraph() {

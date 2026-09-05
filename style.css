@@ -43,13 +43,15 @@
 
 /* ── Reset ──────────────────────────────────────────────── */
 *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
-html { scroll-behavior:smooth; font-size:16px; }
+html { scroll-behavior:smooth; font-size:16px; max-width:100%; overflow-x:hidden; }
 body {
   font-family: var(--font-body);
   background: var(--black);
   color: var(--white);
   min-height:100vh;
+  max-width:100%;
   overflow-x:hidden;
+  position:relative;
   line-height:1.6;
   -webkit-font-smoothing:antialiased;
 }
@@ -178,7 +180,7 @@ body {
 .nav-hamburger:hover { color:var(--white); }
 
 /* ── Main Wrapper ───────────────────────────────────────── */
-main { position:relative; z-index:1; padding-top:40px; }
+main { position:relative; z-index:1; padding-top:40px; max-width:100%; overflow-x:hidden; }
 
 /* ── HERO ───────────────────────────────────────────────── */
 .hero {
@@ -963,41 +965,135 @@ main { position:relative; z-index:1; padding-top:40px; }
   .profile-grid { grid-template-columns:1fr; }
   .zuup-footer-grid { grid-template-columns:1fr 1fr; gap:36px; }
 }
+
 @media (max-width: 768px) {
-  .nav-header { padding:0 12px; top:12px; }
-  .nav-pill { height:48px; padding:4px 12px; }
+  .container { padding:0 16px; }
+
+  /* Floating Navbar */
+  .nav-header { padding:0 12px; top:10px; width:100%; }
+  .nav-pill { height:48px; padding:4px 10px; gap:8px; width:100%; max-width:100%; }
   .nav-portal-link { display:none; }
   .nav-links {
-    display:none; position:fixed; top:68px; left:16px; right:16px;
-    background:rgba(12,12,12,0.96); backdrop-filter:blur(24px);
-    border:1px solid rgba(255,255,255,0.12); border-radius:18px;
-    flex-direction:column; padding:20px; gap:16px;
-    box-shadow:0 16px 48px rgba(0,0,0,0.85);
+    display:none; position:fixed; top:66px; left:12px; right:12px;
+    background:rgba(12,12,12,0.98); backdrop-filter:blur(24px);
+    -webkit-backdrop-filter:blur(24px);
+    border:1px solid rgba(255,255,255,0.14); border-radius:18px;
+    flex-direction:column; padding:16px; gap:8px;
+    box-shadow:0 16px 48px rgba(0,0,0,0.9);
+    pointer-events:auto; z-index:250;
   }
-  .nav-links.open { display:flex; }
+  .nav-links.open { display:flex; animation:fadeInUp 0.25s var(--ease) both; }
+  .nav-link {
+    font-size:14px; padding:12px 14px;
+    border-radius:10px; background:rgba(255,255,255,0.03);
+    width:100%; display:block;
+  }
+  .nav-link:hover, .nav-link.active {
+    background:var(--pink-dim); color:var(--white);
+  }
+  .nav-link::after { display:none; }
   .nav-hamburger { display:flex; }
-  .nav-cta-btn { padding:6px 14px; font-size:11px; }
-  .quick-stats { grid-template-columns:repeat(2,1fr); }
-  .gauge-wrap { width:300px; height:300px; }
-  .gauge-speed { font-size:60px; }
-  .result-cards { grid-template-columns:repeat(2,1fr); }
-  .moza-inner { flex-direction:column; padding:36px 24px; gap:36px; text-align:center; }
-  .moza-hand-note { position:static; margin-bottom:8px; display:inline-block; }
-  .moza-img-wrap { width:220px; }
-  .moza-actions { justify-content:center; }
-  .moza-tags { justify-content:center; }
-  .grade-banner { flex-direction:column; padding:28px; gap:20px; text-align:center; }
-  .zuup-footer-grid { grid-template-columns:1fr; gap:32px; }
-  .bar-chart { gap:16px; }
-}
-@media (max-width: 480px) {
-  .hero { padding:36px 16px 28px; gap:20px; }
-  .gauge-wrap { width:260px; height:260px; }
-  .gauge-speed { font-size:50px; }
-  .quick-stats { grid-template-columns:repeat(2,1fr); gap:8px; }
-  .result-cards { grid-template-columns:1fr; gap:12px; }
+  .nav-cta-btn { padding:6px 12px; font-size:11px; letter-spacing:0.5px; }
+  .nav-action-btn { width:34px; height:34px; }
+
+  /* Hero & Speed Gauge */
+  .hero { padding:72px 16px 32px; gap:22px; min-height:auto; }
+  .hero-title { font-size:clamp(30px, 7.5vw, 52px); line-height:1.1; margin-bottom:10px; }
+  .hero-sub { font-size:14px; line-height:1.5; padding:0 4px; }
+  .gauge-wrap {
+    width:min(320px, 84vw);
+    height:min(320px, 84vw);
+    margin:0 auto;
+  }
+  #gauge-canvas { width:100% !important; height:100% !important; }
+  .gauge-speed { font-size:clamp(52px, 15vw, 76px); letter-spacing:-2px; }
+  .start-btn { padding:16px 40px; font-size:14px; width:min(100%, 300px); }
+
+  /* Stats & Phase Strip */
+  .quick-stats { grid-template-columns:repeat(2,1fr); gap:10px; width:100%; max-width:100%; }
+  .stat-chip { padding:12px 8px; }
+  .chip-label { font-size:9px; letter-spacing:1.2px; }
+  .chip-value { font-size:18px; }
+  .phase-strip { width:100%; max-width:100%; }
+  .phase-item { padding:8px 4px; }
+  .phase-step { font-size:8px; }
+  .phase-name { font-size:9px; letter-spacing:0.5px; }
+
+  /* Results Section */
+  .section { padding:52px 16px; }
+  .section-heading { font-size:clamp(26px, 6vw, 36px); }
+  .section-subtext { font-size:14px; }
+  .grade-banner { flex-direction:column; padding:24px 20px; gap:16px; text-align:center; }
+  .grade-letter { font-size:84px; }
+  .result-cards { grid-template-columns:repeat(2,1fr); gap:12px; }
   .rc-value { font-size:32px; }
-  .section { padding:44px 16px; }
-  .settings-drawer { width:calc(100vw - 32px); right:16px; }
-  .settings-fab { bottom:16px; right:16px; }
+  .detail-table { margin-bottom:20px; }
+  .detail-row { padding:12px 16px; }
+  .dk, .dv { font-size:13px; }
+  .chart-wrap { padding:20px 16px; }
+  .bar-chart { gap:16px; height:170px; }
+  .share-row { flex-direction:column; }
+  .share-row .btn { width:100%; justify-content:center; }
+
+  /* Network Diagnostics */
+  .profile-grid { grid-template-columns:1fr; gap:16px; }
+  .profile-card { padding:20px; }
+
+  /* History Table */
+  .history-head { flex-direction:column; align-items:flex-start; gap:12px; }
+  .history-actions { width:100%; display:flex; gap:8px; }
+  .history-actions .btn { flex:1; justify-content:center; font-size:12px; padding:10px 12px; }
+  .hist-table-wrap { max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  .hist-table { min-width:540px; }
+  .hist-table th, .hist-table td { padding:10px 12px; font-size:12px; }
+
+  /* Moza Section */
+  .moza-inner { flex-direction:column; padding:32px 20px; gap:24px; text-align:center; }
+  .moza-hand-note { position:static; margin-bottom:8px; display:inline-block; }
+  .moza-img-wrap { width:min(220px, 68vw); margin:0 auto; }
+  .moza-heading { font-size:clamp(26px, 6vw, 36px); }
+  .moza-quote { font-size:14px; }
+  .moza-actions { flex-direction:column; width:100%; gap:10px; }
+  .moza-actions .btn { width:100%; justify-content:center; }
+  .moza-tags { justify-content:center; }
+
+  /* Exact Zuup Footer */
+  .zuup-footer { padding:56px 16px 36px; }
+  .zuup-footer-grid { grid-template-columns:1fr; gap:32px; margin-bottom:40px; }
+  .zuup-footer-bottom { flex-direction:column; align-items:flex-start; gap:14px; font-size:13px; }
+
+  /* Settings Drawer */
+  .settings-drawer {
+    width:calc(100vw - 24px); left:12px; right:12px;
+    bottom:76px; max-height:80vh; overflow-y:auto;
+  }
+  .settings-fab { bottom:18px; right:18px; width:44px; height:44px; }
+}
+
+@media (max-width: 480px) {
+  .hero { padding:68px 12px 28px; gap:18px; }
+  .gauge-wrap { width:min(280px, 82vw); height:min(280px, 82vw); }
+  .gauge-speed { font-size:clamp(44px, 13vw, 64px); }
+  .quick-stats { grid-template-columns:repeat(2,1fr); gap:8px; }
+  .stat-chip { padding:10px 6px; }
+  .chip-value { font-size:16px; }
+  .result-cards { grid-template-columns:1fr; gap:10px; }
+  .rc-value { font-size:28px; }
+  .section { padding:40px 12px; }
+  .section-eyebrow { font-size:10px; letter-spacing:2px; }
+  .chart-wrap { padding:16px 12px; }
+  .bar-chart { gap:10px; height:150px; }
+  .moza-inner { padding:24px 14px; border-radius:18px; }
+  #toast { width:calc(100vw - 32px); white-space:normal; text-align:center; padding:10px 16px; font-size:13px; }
+}
+
+@media (max-width: 360px) {
+  .nav-pill { padding:4px 8px; gap:6px; }
+  .nav-brand-title { font-size:14px; }
+  .nav-logo-img { height:26px; width:26px; }
+  .nav-cta-btn { padding:5px 8px; font-size:10px; letter-spacing:0.2px; }
+  .gauge-wrap { width:min(240px, 80vw); height:min(240px, 80vw); }
+  .gauge-speed { font-size:42px; }
+  .hero-title { font-size:28px; }
+  .start-btn { padding:14px 24px; font-size:13px; }
 }

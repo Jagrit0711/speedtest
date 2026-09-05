@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Speed Test | speed.zuup.dev</title>
+  <meta name="description" content="Precision internet speed test by Zuup. Measure download speed, upload speed, latency, jitter, packet loss, and full network diagnostics in seconds." />
+  <meta property="og:title" content="Speed Test | speed.zuup.dev" />
+  <meta property="og:description" content="Precision internet speed test by Zuup. Measure download, upload, ping, and network diagnostics." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#FF3D7F" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Caveat:wght@400..700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Animated background -->
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- FLOATING HEADER / NAVBAR (ZUUP PRODUCT THEME) -->
+  <header class="nav-header">
+    <nav class="nav-pill">
+      <!-- Brand / Product -->
+      <a class="nav-brand" href="#hero" aria-label="Zuup Speed Home">
+        <img src="https://zuup.dev/zuupw.png" alt="Zuup" class="nav-logo-img" />
+        <span class="nav-brand-sep">/</span>
+        <span class="nav-brand-title">Speed</span>
+      </a>
+
+      <!-- Speed Test Product Navigation -->
+      <div class="nav-links" id="nav-menu">
+        <a href="#hero" class="nav-link active">Speed Test</a>
+        <a href="#live-section" class="nav-link" id="nav-link-telemetry">Telemetry</a>
+        <a href="#diagnostics" class="nav-link">Diagnostics</a>
+        <a href="#history" class="nav-link">History</a>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="nav-actions">
+        <button class="nav-action-btn" id="nav-settings-btn" title="Configure speed test" aria-label="Test Settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+        <button class="nav-cta-btn" id="nav-start-btn">Start Test</button>
+        <a href="https://zuup.dev" target="_blank" rel="noopener" class="nav-portal-link" title="Zuup Ecosystem">zuup.dev ↗</a>
+        <button class="nav-hamburger" id="nav-hamburger" aria-label="Toggle navigation menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- HERO / GAUGE -->
+    <section class="hero" id="hero">
+
+      <div class="hero-header anim-fade">
+        <h1 class="hero-title">How fast is your <span class="pink-accent">internet?</span></h1>
+        <p class="hero-sub">Accurate download, upload, and latency diagnostics powered by global edge servers. Fast, privacy-first, zero bloat.</p>
+      </div>
+
+      <!-- Gauge -->
+      <div class="gauge-wrap anim-scale d2" id="gauge-wrap">
+        <canvas id="gauge-canvas" width="760" height="760" style="width:380px;height:380px;"></canvas>
+        <div class="gauge-overlay">
+          <div class="gauge-speed" id="gauge-speed">--</div>
+          <button class="gauge-unit-toggle" id="unit-toggle" title="Toggle unit">Mbps</button>
+          <div class="gauge-phase-label" id="gauge-phase">READY</div>
+        </div>
+      </div>
+
+      <!-- Start Button -->
+      <button class="start-btn anim-fade d3" id="start-btn" aria-label="Run speed test">
+        <span class="start-btn-text" id="start-btn-text">START TEST</span>
+      </button>
+
+      <!-- Quick Stats Row -->
+      <div class="quick-stats anim-fade d4">
+        <div class="stat-chip" id="chip-ping">
+          <span class="chip-label">PING</span>
+          <span class="chip-value" id="val-ping">--</span>
+        </div>
+        <div class="stat-chip" id="chip-jitter">
+          <span class="chip-label">JITTER</span>
+          <span class="chip-value" id="val-jitter">--</span>
+        </div>
+        <div class="stat-chip" id="chip-download">
+          <span class="chip-label">DOWNLOAD</span>
+          <span class="chip-value" id="val-download">--</span>
+        </div>
+        <div class="stat-chip" id="chip-upload">
+          <span class="chip-label">UPLOAD</span>
+          <span class="chip-value" id="val-upload">--</span>
+        </div>
+      </div>
+
+      <!-- Phase Strip -->
+      <div class="phase-strip anim-fade d5" id="phase-strip">
+        <div class="phase-item" id="phase-idle">
+          <span class="phase-step">01</span>
+          <span class="phase-name">Ready</span>
+        </div>
+        <div class="phase-item" id="phase-ping-item">
+          <span class="phase-step">02</span>
+          <span class="phase-name">Latency</span>
+        </div>
+        <div class="phase-item" id="phase-dl-item">
+          <span class="phase-step">03</span>
+          <span class="phase-name">Download</span>
+        </div>
+        <div class="phase-item" id="phase-ul-item">
+          <span class="phase-step">04</span>
+          <span class="phase-name">Upload</span>
+        </div>
+        <div class="phase-item" id="phase-done-item">
+          <span class="phase-step">05</span>
+          <span class="phase-name">Complete</span>
+        </div>
+      </div>
+
+    </section><!-- /hero -->
+
+    <!-- LIVE GRAPH -->
+    <div id="live-section">
+      <div class="section" style="padding-bottom:0;">
+        <p class="section-eyebrow">LIVE TELEMETRY</p>
+        <h2 class="section-heading">Real-Time Speed Graph</h2>
+        <div class="graph-card">
+          <div class="graph-legend">
+            <div class="legend-item"><span class="legend-dot dl"></span> Download (Mbps)</div>
+            <div class="legend-item"><span class="legend-dot ul"></span> Upload (Mbps)</div>
+          </div>
+          <canvas id="graph-canvas"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div id="results-section">
+      <div class="section">
+
+        <p class="section-eyebrow">DIAGNOSTICS SUMMARY</p>
+        <h2 class="section-heading">Performance Results</h2>
+
+        <!-- Grade Banner -->
+        <div class="grade-banner" id="grade-banner">
+          <div class="grade-letter" id="grade-letter">--</div>
+          <div class="grade-text">
+            <h3 id="grade-title">--</h3>
+            <p id="grade-desc">--</p>
+          </div>
+        </div>
+
+        <!-- 4 Big Result Cards -->
+        <div class="result-cards">
+          <!-- Download -->
+          <div class="result-card anim-fade d1">
+            <span class="rc-label">Download Speed</span>
+            <span class="rc-value" id="res-download">--</span>
+            <span class="rc-unit" id="res-dl-unit">Mbps</span>
+            <div class="rc-bar"><div class="rc-bar-fill" id="rc-bar-dl"></div></div>
+          </div>
+          <!-- Upload -->
+          <div class="result-card anim-fade d2">
+            <span class="rc-label">Upload Speed</span>
+            <span class="rc-value" id="res-upload">--</span>
+            <span class="rc-unit" id="res-ul-unit">Mbps</span>
+            <div class="rc-bar"><div class="rc-bar-fill" id="rc-bar-ul" style="background:#7C5CFF;box-shadow:0 0 8px rgba(124,92,255,0.5);"></div></div>
+          </div>
+          <!-- Ping -->
+          <div class="result-card anim-fade d3">
+            <span class="rc-label">Latency (Ping)</span>
+            <span class="rc-value" id="res-ping">--</span>
+            <span class="rc-unit">ms</span>
+            <div class="rc-bar"><div class="rc-bar-fill" id="rc-bar-ping" style="background:var(--success);box-shadow:0 0 8px rgba(0,232,122,0.4);"></div></div>
+          </div>
+          <!-- Jitter -->
+          <div class="result-card anim-fade d4">
+            <span class="rc-label">Jitter</span>
+            <span class="rc-value" id="res-jitter">--</span>
+            <span class="rc-unit">ms</span>
+            <div class="rc-bar"><div class="rc-bar-fill" id="rc-bar-jitter" style="background:var(--warn);box-shadow:0 0 8px rgba(255,184,0,0.4);"></div></div>
+          </div>
+        </div>
+
+        <!-- Detailed Stats Table -->
+        <div class="detail-table">
+          <div class="detail-row">
+            <span class="dk">Packet Loss Estimate</span>
+            <span class="dv" id="dv-loss">--</span>
+          </div>
+          <div class="detail-row">
+            <span class="dk">Data Downloaded</span>
+            <span class="dv pink" id="dv-dl-data">--</span>
+          </div>
+          <div class="detail-row">
+            <span class="dk">Data Uploaded</span>
+            <span class="dv" id="dv-ul-data">--</span>
+          </div>
+          <div class="detail-row">
+            <span class="dk">Test Duration</span>
+            <span class="dv" id="dv-duration">--</span>
+          </div>
+          <div class="detail-row">
+            <span class="dk">Parallel Streams</span>
+            <span class="dv" id="dv-streams">--</span>
+          </div>
+          <div class="detail-row">
+            <span class="dk">Test Server</span>
+            <span class="dv" id="dv-server">Cloudflare Edge Network</span>
+          </div>
+          <div class="detail-row">
+            <span class="dk">Protocol Detected</span>
+            <span class="dv success" id="dv-protocol">--</span>
+          </div>
+          <div class="detail-row">
+            <span class="dk">Timestamp</span>
+            <span class="dv" id="dv-time">--</span>
+          </div>
+        </div>
+
+        <!-- Comparison Bar Chart -->
+        <div class="chart-wrap">
+          <p class="chart-title">Speed Distribution</p>
+          <div class="bar-chart">
+            <div class="bar-col">
+              <div class="bar-fill-zone">
+                <div class="bar-fill dl" id="bar-dl" data-label="--" style="height:0%"></div>
+              </div>
+              <span class="bar-label">Download</span>
+            </div>
+            <div class="bar-col">
+              <div class="bar-fill-zone">
+                <div class="bar-fill ul" id="bar-ul" data-label="--" style="height:0%"></div>
+              </div>
+              <span class="bar-label">Upload</span>
+            </div>
+            <div class="bar-col">
+              <div class="bar-fill-zone">
+                <div class="bar-fill ping" id="bar-ping" data-label="--" style="height:0%"></div>
+              </div>
+              <span class="bar-label">Ping</span>
+            </div>
+            <div class="bar-col">
+              <div class="bar-fill-zone">
+                <div class="bar-fill" id="bar-jitter" data-label="--" style="height:0%;background:linear-gradient(180deg,var(--warn) 0%,rgba(255,184,0,0.25) 100%);box-shadow:0 -4px 20px rgba(255,184,0,0.4);"></div>
+              </div>
+              <span class="bar-label">Jitter</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Share / Actions -->
+        <div class="share-row">
+          <button class="btn btn-pink" id="share-copy-btn">Copy Results</button>
+          <button class="btn btn-outline-white" id="share-tweet-btn">Share on X</button>
+          <button class="btn btn-ghost" id="retest-btn">Run Again</button>
+        </div>
+
+      </div>
+    </div><!-- /results -->
+
+    <!-- NETWORK & CONNECTION PROFILE (REDESIGNED) -->
+    <section class="section network-section" id="diagnostics">
+      <p class="section-eyebrow">NETWORK DIAGNOSTICS</p>
+      <h2 class="section-heading">Connection <span class="pink-accent">Profile</span></h2>
+      <p class="section-subtext">Real-time telemetry and network identification detected from your browser session.</p>
+
+      <div class="profile-grid">
+
+        <!-- Card 1: Network & ISP Identity -->
+        <div class="profile-card">
+          <div class="profile-card-header">
+            <span class="profile-card-tag">NETWORK IDENTITY</span>
+            <h3 class="profile-card-title">Provider & Routing</h3>
+          </div>
+          <div class="profile-items">
+            <div class="profile-item">
+              <span class="pi-label">Public IP Address</span>
+              <div class="pi-val-group">
+                <span class="pi-val mono" id="ic-ip">Detecting...</span>
+              </div>
+            </div>
+            <div class="profile-item">
+              <span class="pi-label">Internet Service Provider</span>
+              <span class="pi-val" id="ic-isp">Detecting...</span>
+            </div>
+            <div class="profile-item">
+              <span class="pi-label">Location / Region</span>
+              <span class="pi-val" id="ic-loc">Detecting...</span>
+            </div>
+            <div class="profile-item">
+              <span class="pi-label">Autonomous System (ASN)</span>
+              <span class="pi-val mono" id="ic-asn">--</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Route & Protocol Performance -->
+        <div class="profile-card">
+          <div class="profile-card-header">
+            <span class="profile-card-tag">ROUTE TELEMETRY</span>
+            <h3 class="profile-card-title">Protocol & Interface</h3>
+          </div>
+          <div class="profile-items">
+            <div class="profile-item">
+              <span class="pi-label">Connection Type</span>
+              <span class="pi-val accent" id="ic-conn-type">Detecting...</span>
+            </div>
+            <div class="profile-item">
+              <span class="pi-label">Effective Speed Class</span>
+              <span class="pi-val success" id="ic-etype">Detecting...</span>
+            </div>
+            <div class="profile-item">
+              <span class="pi-label">Browser Reported RTT</span>
+              <span class="pi-val" id="ic-rtt">--</span>
+            </div>
+            <div class="profile-item">
+              <span class="pi-label">Security Protocol</span>
+              <span class="pi-val success" id="ic-proto">HTTPS / TLS 1.3</span>
+            </div>
+            <div class="profile-item">
+              <span class="pi-label">WebRTC NAT Traversal</span>
+              <span class="pi-val" id="ic-nat">Detecting...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: Client Environment -->
+        <div class="profile-card">
+          <div class="profile-card-header">
+            <span class="profile-card-tag">CLIENT DEVICE</span>
+            <h3 class="profile-card-title">Hardware & Engine</h3>
+          </div>
+          <div class="profile-items">
+            <div class="profile-item">
+              <span class="pi-label">Browser & Operating System</span>
+              <span class="pi-val" id="ic-browser">Detecting...</span>
+            </div>
+            <div class="profile-item">
+              <span class="pi-label">CPU Concurrency</span>
+              <span class="pi-val accent" id="ic-cpu">--</span>
+            </div>
+            <div class="profile-item">
+              <span class="pi-label">Device Memory Hint</span>
+              <span class="pi-val" id="ic-ram">--</span>
+            </div>
+            <div class="profile-item">
+              <span class="pi-label">Server Target</span>
+              <span class="pi-val">Cloudflare Anycast</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- TEST HISTORY -->
+    <section class="section history-section" id="history">
+      <div class="history-head">
+        <div>
+          <p class="section-eyebrow">PREVIOUS SESSIONS</p>
+          <h2 class="section-heading" style="margin-bottom:0;">Test History</h2>
+        </div>
+        <div class="history-actions">
+          <button class="btn btn-ghost" id="clear-history-btn">Clear History</button>
+          <button class="btn btn-outline-white" id="export-csv-btn">Export CSV</button>
+        </div>
+      </div>
+      <div class="hist-table-wrap">
+        <table class="hist-table" id="hist-table">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Grade</th>
+              <th>Download</th>
+              <th>Upload</th>
+              <th>Ping</th>
+              <th>Jitter</th>
+              <th>ISP</th>
+              <th>Location</th>
+            </tr>
+          </thead>
+          <tbody id="hist-tbody">
+            <tr class="empty">
+              <td colspan="8">No tests recorded yet. Run a speed test above to log your metrics.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- MOZA (HUMAN TOUCH / BLACK & WHITE DOODLE MASCOT) -->
+    <section class="moza-section">
+      <div class="moza-inner">
+        <div class="moza-img-wrap">
+          <span class="moza-hand-note">he made the rocket skateboard! ↗</span>
+          <img class="moza-img" src="assets/moza-rocket-skateboard-inverted.png" alt="Moza mascot doodle riding a rocket skateboard" />
+        </div>
+        <div class="moza-content">
+          <h2 class="moza-heading">Zero lag. <span class="pink-accent">Pure speed.</span></h2>
+          <p class="moza-quote">
+            "Whether you're pushing code to production, streaming high-framerate video, or gaming with low latency, dropped packets are a bug. Test your line, verify your bandwidth, and keep building."
+          </p>
+          <div class="moza-tags">
+            <span class="moza-tag">Low Latency</span>
+            <span class="moza-tag">Zero Packet Loss</span>
+            <span class="moza-tag">Full Throughput</span>
+            <span class="moza-tag">Real-Time Diagnostics</span>
+          </div>
+          <div class="moza-actions">
+            <button class="btn btn-pink" onclick="window.scrollTo({top:0, behavior:'smooth'})">Test Speed Again</button>
+            <a href="https://zuup.dev/moza" target="_blank" rel="noopener" class="btn btn-dashed">Moza Theming Centre</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- SETTINGS FAB -->
+  <button class="settings-fab" id="settings-fab" aria-label="Settings">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"></circle>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+    </svg>
+  </button>
+  <div class="settings-drawer" id="settings-drawer" aria-hidden="true">
+    <div class="settings-drawer-title">
+      <span>Speed Test Configuration</span>
+      <button class="settings-close" id="settings-close" aria-label="Close settings">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+
+    <div class="settings-row">
+      <span class="s-label">Parallel Streams</span>
+      <div class="s-opts" id="opt-streams">
+        <button class="s-opt" data-val="1">1</button>
+        <button class="s-opt active" data-val="4">4</button>
+        <button class="s-opt" data-val="6">6</button>
+        <button class="s-opt" data-val="8">8</button>
+      </div>
+    </div>
+
+    <div class="settings-row">
+      <span class="s-label">Test Duration</span>
+      <div class="s-opts" id="opt-duration">
+        <button class="s-opt" data-val="5">5s</button>
+        <button class="s-opt active" data-val="10">10s</button>
+        <button class="s-opt" data-val="20">20s</button>
+      </div>
+    </div>
+
+    <div class="settings-row">
+      <span class="s-label">Speed Unit</span>
+      <div class="s-opts" id="opt-unit">
+        <button class="s-opt active" data-val="Mbps">Mbps</button>
+        <button class="s-opt" data-val="MB/s">MB/s</button>
+        <button class="s-opt" data-val="Kbps">Kbps</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- FOOTER (MATCHING ZUUP.DEV EXACTLY) -->
+  <footer class="zuup-footer">
+    <div class="zuup-footer-container">
+      <div class="zuup-footer-grid">
+        
+        <!-- Brand / Identity -->
+        <div class="zuup-footer-brand">
+          <a href="https://zuup.dev" target="_blank" rel="noopener">
+            <img src="https://zuup.dev/zuupw.png" alt="Zuup Logo" class="zuup-footer-logo" />
+          </a>
+          <p class="zuup-footer-tagline">Where you get your chance.</p>
+          <p class="zuup-footer-phone">+91 11368172199</p>
+          
+          <div class="zuup-footer-socials">
+            <a href="https://github.com/jagrit0711" aria-label="GitHub" target="_blank" rel="noopener noreferrer" class="zuup-social-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path></svg>
+            </a>
+            <a href="https://www.youtube.com/@joinzuup" aria-label="YouTube" target="_blank" rel="noopener noreferrer" class="zuup-social-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"></path><path d="m10 15 5-3-5-3z"></path></svg>
+            </a>
+            <a href="https://www.instagram.com/joinzuup" aria-label="Instagram" target="_blank" rel="noopener noreferrer" class="zuup-social-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line></svg>
+            </a>
+            <a href="https://joinzuup.substack.com/" aria-label="Substack" target="_blank" rel="noopener noreferrer" class="zuup-social-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v3H4zM4 9h16v3H4zM4 14l8 6 8-6v6H4z"/></svg>
+            </a>
+            <a href="mailto:hello@zuup.dev" aria-label="Email" class="zuup-social-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Zuup Column -->
+        <div class="zuup-footer-col">
+          <h4 class="zuup-footer-col-title">Zuup</h4>
+          <ul class="zuup-footer-links">
+            <li><a href="https://zuup.dev/about" target="_blank" rel="noopener">Our Story</a></li>
+            <li><a href="https://zuup.dev/schools" target="_blank" rel="noopener">Schools</a></li>
+            <li><a href="https://dashboard.zuup.dev" target="_blank" rel="noopener">Dashboard</a></li>
+            <li><a href="https://zuup.dev/privacy" target="_blank" rel="noopener">Privacy Policy</a></li>
+          </ul>
+        </div>
+
+        <!-- Ecosystem Column -->
+        <div class="zuup-footer-col">
+          <h4 class="zuup-footer-col-title">Ecosystem</h4>
+          <ul class="zuup-footer-links">
+            <li><a href="https://zuup.dev/empower" target="_blank" rel="noopener">Empower</a></li>
+            <li><a href="https://zuup.dev/events" target="_blank" rel="noopener">Events</a></li>
+            <li><a href="https://zuup.dev/saas" target="_blank" rel="noopener">SaaS</a></li>
+            <li><a href="https://zuup.dev/moza" target="_blank" rel="noopener">Theming Centre</a></li>
+            <li><a href="https://zuup.dev" target="_blank" rel="noopener" class="zuup-surprise-link">Surprise Me!</a></li>
+          </ul>
+        </div>
+
+      </div>
+
+      <!-- Bottom Bar -->
+      <div class="zuup-footer-bottom">
+        <p>© 2026 Zuup.</p>
+        <p class="zuup-footer-made">Made with <svg class="zuup-heart-icon" width="14" height="14" viewBox="0 0 24 24" fill="#FF6D59" stroke="#FF6D59"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg> by teens</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

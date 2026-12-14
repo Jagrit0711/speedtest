@@ -368,6 +368,8 @@ button {
 }
 
 .site-footer {
+  content-visibility: auto;
+  contain-intrinsic-size: 720px;
   position: relative;
   background: #000;
   color: var(--gray-400);
@@ -702,7 +704,19 @@ body.modal-open {
   .hero { padding-left: 1rem; padding-right: 1rem; }
   .test-panel { padding: .8rem; border-radius: 1.15rem; }
   .gauge-wrap { width: min(74vw, 260px); height: min(74vw, 260px); }
+  .hero h1 { font-size: clamp(2.8rem, 15vw, 4.6rem); }
+  .metrics { gap: .45rem; }
+  .metric { padding: .65rem .5rem; }
+  .metric-value { font-size: 1.35rem; }
   .hero-notes { gap: .4rem; }
   .hero-notes span { font-size: .75rem; }
   .meta-row { justify-content: center; }
+}
+
+@media (max-width: 360px) {
+  .nav { padding-inline: 1rem; }
+  .brand img { height: 36px; }
+  .brand-tag { font-size: 1.1rem; }
+  .go-btn { width: 100%; }
+  .meta-row { flex-direction: column; align-items: flex-start; gap: .2rem; }
 }

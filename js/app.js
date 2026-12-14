@@ -17,6 +17,7 @@ const navToggle = document.querySelector(".nav-toggle");
 const navLinks = document.getElementById("speed-navigation");
 const modeButtons = document.querySelectorAll("[data-test-mode]");
 const heroGoBtn = document.getElementById("heroGoBtn");
+const methodGoBtn = document.getElementById("methodGoBtn");
 const modeHint = document.getElementById("modeHint");
 const resultsPanel = document.getElementById("resultsPanel");
 const resultSubline = document.getElementById("resultSubline");
@@ -358,7 +359,7 @@ async function runTest() {
   } finally {
     running = false;
     goBtn.disabled = false;
-    goBtn.textContent = "GO";
+  goBtn.textContent = "Start";
   }
 }
 
@@ -421,6 +422,7 @@ clearHistoryBtn.addEventListener("click", () => {
 
 goBtn.addEventListener("click", runTest);
 heroGoBtn?.addEventListener("click", runTest);
+methodGoBtn?.addEventListener("click", runTest);
 setGauge(0);
 loadTrace();
 renderHistory();

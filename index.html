@@ -16,6 +16,7 @@
     <meta property="og:type" content="website" />
     <link rel="icon" href="assets/zuup-logo.png" />
     <link rel="stylesheet" href="css/styles.css" />
+    <script>document.documentElement.classList.add("m-enter");</script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to test</a>
@@ -51,7 +52,7 @@
             <span><b>02</b> Download</span>
             <span><b>03</b> Upload</span>
           </div>
-          <button id="heroGoBtn" class="hero-cta" type="button">Run the test <span aria-hidden="true">→</span></button>
+          <button id="heroGoBtn" class="hero-cta" type="button">Start speed test <span aria-hidden="true">→</span></button>
         </div>
 
         <div class="test-panel">
@@ -71,7 +72,7 @@
               <div id="gaugeUnit" class="gauge-unit">Mbps</div>
             </div>
           </div>
-          <button id="goBtn" class="go-btn" type="button">GO</button>
+          <button id="goBtn" class="go-btn" type="button">Start</button>
           <p id="status" class="status-line" aria-live="polite">Ready when you are.</p>
 
           <div class="metrics">
@@ -169,7 +170,7 @@
           <span class="diagram-line" aria-hidden="true"></span>
           <span class="diagram-node">Live result</span>
         </div>
-        <a class="btn-pink method-action" href="#goBtn">Run a connection test <span aria-hidden="true">→</span></a>
+        <button id="methodGoBtn" class="btn-pink method-action" type="button">Run a connection test <span aria-hidden="true">→</span></button>
       </div>
     </section>
 

@@ -15,6 +15,21 @@ const ipMeta = document.getElementById("ipMeta");
 const cookieBanner = document.getElementById("cookieBanner");
 const navToggle = document.querySelector(".nav-toggle");
 const navLinks = document.getElementById("speed-navigation");
+const modeButtons = document.querySelectorAll("[data-test-mode]");
+const modeHint = document.getElementById("modeHint");
+const resultsPanel = document.getElementById("resultsPanel");
+const resultSubline = document.getElementById("resultSubline");
+const gradeValue = document.getElementById("gradeValue");
+const gradeScore = document.getElementById("gradeScore");
+const gradeCopy = document.getElementById("gradeCopy");
+const resultPing = document.getElementById("resultPing");
+const resultJitter = document.getElementById("resultJitter");
+const resultContext = document.getElementById("resultContext");
+const historyBody = document.getElementById("historyBody");
+const copyBtn = document.getElementById("copyBtn");
+const shareBtn = document.getElementById("shareBtn");
+const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+const HISTORY_KEY = "zuup-speed-history-v1";
 
 const modals = {
   privacy: document.getElementById("privacyModal"),
@@ -23,6 +38,31 @@ const modals = {
 };
 
 let running = false;
+let testMode = "quick";
+let latestResult = null;
+
+const TEST_MODES = {
+  quick: {
+    label: "Quick",
+    hint: "A fast read, under 20 seconds.",
+    samples: 4,
+    downloadBytes: 10 * 1024 * 1024,
+    uploadBytes: 1 * 1024 * 1024,
+    downloadStreams: 3,
+    uploadStreams: 2,
+    durationMs: 3500,
+  },
+  deep: {
+    label: "Deep",
+    hint: "More samples for a steadier result.",
+    samples: 8,
+    downloadBytes: 25 * 1024 * 1024,
+    uploadBytes: 2 * 1024 * 1024,
+    downloadStreams: 4,
+    uploadStreams: 3,
+    durationMs: 8000,
+  },
+};
 
 navToggle?.addEventListener("click", () => {
   const open = navLinks?.classList.toggle("open") ?? false;
@@ -33,6 +73,19 @@ navLinks?.querySelectorAll("a").forEach((link) => {
   link.addEventListener("click", () => {
     navLinks.classList.remove("open");
     navToggle?.setAttribute("aria-expanded", "false");
+  });
+});
+
+modeButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    if (running) return;
+    testMode = button.dataset.testMode === "deep" ? "deep" : "quick";
+    modeButtons.forEach((item) => {
+      const active = item.dataset.testMode === testMode;
+      item.classList.toggle("is-active", active);
+      item.setAttribute("aria-pressed", String(active));
+    });
+    modeHint.textContent = TEST_MODES[testMode].hint;
   });
 });
 
@@ -72,26 +125,28 @@ async function loadTrace() {
   }
 }
 
-async function measurePing() {
+async function measurePing(sampleCount = 8, updateDisplay = true) {
   const samples = [];
-  for (let i = 0; i < 8; i += 1) {
+  for (let i = 0; i < sampleCount; i += 1) {
     const t0 = performance.now();
     const res = await fetch(`${CF}/__down?bytes=0&r=${Math.random()}`, {
       cache: "no-store",
     });
     await res.arrayBuffer();
     samples.push(performance.now() - t0);
-    pingVal.textContent = median(samples).toFixed(0);
-    setGauge(0);
-    gaugeUnit.textContent = "ms";
-    gaugeNumber.textContent = median(samples).toFixed(0);
+    if (updateDisplay) {
+      pingVal.textContent = median(samples).toFixed(0);
+      setGauge(0);
+      gaugeUnit.textContent = "ms";
+      gaugeNumber.textContent = median(samples).toFixed(0);
+    }
   }
   const ping = median(samples);
   const mean = samples.reduce((a, b) => a + b, 0) / samples.length;
   const jitter = Math.sqrt(
     samples.reduce((a, b) => a + (b - mean) ** 2, 0) / samples.length
   );
-  pingVal.textContent = ping.toFixed(0);
+  if (updateDisplay) pingVal.textContent = ping.toFixed(0);
   return { ping, jitter };
 }
 
@@ -142,6 +197,105 @@ async function throughput({ kind, bytes, streams, durationMs, onLive }) {
   return (transferred * 8) / elapsed / 1e6;
 }
 
+function readHistory() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+    return Array.isArray(parsed) ? parsed.slice(0, 8) : [];
+  } catch {
+    return [];
+  }
+}
+
+function renderHistory() {
+  const items = readHistory();
+  if (!items.length) {
+    historyBody.innerHTML = '<p class="empty-history">Your readings stay on this device.</p>';
+    return;
+  }
+  historyBody.innerHTML = items.map((item) => {
+    const when = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(item.at));
+    return `<div class="history-row"><strong>${item.grade} · ${item.score}/100</strong><span>↓ ${item.down.toFixed(1)} Mbps</span><span>↑ ${item.up.toFixed(1)} Mbps</span><span>${item.ping.toFixed(0)} ms</span><time>${when}</time></div>`;
+  }).join("");
+}
+
+function scoreResult({ down, up, ping, jitter }) {
+  const speed = Math.min(down / 100, 1) * 52 + Math.min(up / 25, 1) * 18;
+  const latency = Math.max(0, 20 - Math.min(ping, 200) / 10);
+  const stability = Math.max(0, 10 - Math.min(jitter, 50) / 5);
+  const score = Math.round(Math.min(100, speed + latency + stability));
+  if (score >= 85) return { score, grade: "Excellent", copy: "Strong enough for video calls, cloud work, gaming, and several busy devices." };
+  if (score >= 70) return { score, grade: "Good", copy: "A solid everyday connection. Heavy downloads may still affect other devices." };
+  if (score >= 50) return { score, grade: "Fair", copy: "Fine for basics, but latency or upload speed may show up in calls and games." };
+  return { score, grade: "Needs attention", copy: "Try moving closer to your router or retest on a wired connection." };
+}
+
+function connectionContext() {
+  const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  const parts = [];
+  if (connection?.effectiveType) parts.push(connection.effectiveType.toUpperCase());
+  if (connection?.rtt) parts.push(`browser RTT ${connection.rtt} ms`);
+  parts.push("Cloudflare edge");
+  return parts.join(" · ");
+}
+
+function summaryText(result) {
+  return `Zuup Speed Test — ${result.grade} (${result.score}/100)\nDownload: ${result.down.toFixed(1)} Mbps\nUpload: ${result.up.toFixed(1)} Mbps\nPing: ${result.ping.toFixed(0)} ms\nJitter: ${result.jitter.toFixed(0)} ms`;
+}
+
+function saveResult(result) {
+  try {
+    const items = [{ ...result, at: new Date().toISOString() }, ...readHistory()].slice(0, 8);
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(items));
+  } catch {
+    /* Local history is optional and never blocks a measurement. */
+  }
+}
+
+function showResults(result) {
+  const quality = scoreResult(result);
+  latestResult = { ...result, ...quality };
+  gradeValue.textContent = quality.grade;
+  gradeScore.textContent = `${quality.score}/100`;
+  gradeCopy.textContent = quality.copy;
+  resultPing.textContent = result.ping.toFixed(0);
+  resultJitter.textContent = `Jitter ${result.jitter.toFixed(0)} ms`;
+  resultContext.textContent = connectionContext();
+  resultSubline.textContent = `${TEST_MODES[testMode].label} test · measured just now from this browser.`;
+  resultsPanel.hidden = false;
+  saveResult(latestResult);
+  renderHistory();
+}
+
+async function copySummary() {
+  if (!latestResult) return;
+  const text = summaryText(latestResult);
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const field = document.createElement("textarea");
+    field.value = text;
+    document.body.appendChild(field);
+    field.select();
+    document.execCommand("copy");
+    field.remove();
+  }
+  copyBtn.textContent = "Copied";
+  window.setTimeout(() => { copyBtn.textContent = "Copy summary"; }, 1600);
+}
+
+async function shareSummary() {
+  if (!latestResult) return;
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: "My Zuup speed result", text: summaryText(latestResult), url: window.location.href });
+      return;
+    } catch {
+      /* The user cancelled the native share sheet. */
+    }
+  }
+  await copySummary();
+}
+
 async function runTest() {
   if (running) return;
   running = true;
@@ -152,6 +306,7 @@ async function runTest() {
   upVal.textContent = "—";
   gaugeUnit.textContent = "Mbps";
   setGauge(0);
+  const config = TEST_MODES[testMode];
 
   try {
     setStatus("Warming up the edge…");
@@ -159,7 +314,7 @@ async function runTest() {
 
     setStatus("Measuring ping…");
     gaugeUnit.textContent = "ms";
-    const { ping, jitter } = await measurePing();
+    const { ping, jitter } = await measurePing(config.samples);
     pingVal.textContent = ping.toFixed(0);
     setStatus(`Ping ${ping.toFixed(0)} ms · jitter ${jitter.toFixed(0)} ms`);
 
@@ -167,9 +322,9 @@ async function runTest() {
     gaugeUnit.textContent = "Mbps";
     const down = await throughput({
       kind: "download",
-      bytes: 25 * 1024 * 1024,
-      streams: 4,
-      durationMs: 8000,
+      bytes: config.downloadBytes,
+      streams: config.downloadStreams,
+      durationMs: config.durationMs,
       onLive: (bytes, ms) => {
         const mbps = (bytes * 8) / (ms / 1000) / 1e6;
         setGauge(mbps);
@@ -182,9 +337,9 @@ async function runTest() {
     setStatus("Uploading…");
     const up = await throughput({
       kind: "upload",
-      bytes: 2 * 1024 * 1024,
-      streams: 3,
-      durationMs: 8000,
+      bytes: config.uploadBytes,
+      streams: config.uploadStreams,
+      durationMs: config.durationMs,
       onLive: (bytes, ms) => {
         const mbps = (bytes * 8) / (ms / 1000) / 1e6;
         setGauge(mbps);
@@ -195,6 +350,7 @@ async function runTest() {
     setGauge(down);
     gaugeUnit.textContent = "Mbps";
     setStatus(`Done. ${down.toFixed(1)} ↓  ${up.toFixed(1)} ↑  ${ping.toFixed(0)} ms`);
+    showResults({ down, up, ping, jitter });
   } catch (err) {
     console.error(err);
     setStatus("Couldn’t finish the test. Check your connection and try again.");
@@ -255,7 +411,15 @@ document.getElementById("cookieDecline").addEventListener("click", () => {
   cookieBanner.classList.remove("show");
 });
 
+copyBtn.addEventListener("click", copySummary);
+shareBtn.addEventListener("click", shareSummary);
+clearHistoryBtn.addEventListener("click", () => {
+  try { localStorage.removeItem(HISTORY_KEY); } catch { /* optional */ }
+  renderHistory();
+});
+
 goBtn.addEventListener("click", runTest);
 setGauge(0);
 loadTrace();
+renderHistory();
 showCookieBannerIfNeeded();

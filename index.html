@@ -54,6 +54,11 @@
 
         <div class="test-panel">
           <div class="panel-label"><span>LIVE TEST</span><span class="panel-dot"></span></div>
+          <div class="test-modes" role="group" aria-label="Test depth">
+            <button type="button" class="mode-btn is-active" data-test-mode="quick" aria-pressed="true">Quick</button>
+            <button type="button" class="mode-btn" data-test-mode="deep" aria-pressed="false">Deep</button>
+            <span id="modeHint">A fast read, under 20 seconds.</span>
+          </div>
           <div class="gauge-wrap" aria-hidden="true">
             <svg viewBox="0 0 240 240">
               <circle class="gauge-track" cx="120" cy="120" r="90" />
@@ -88,6 +93,67 @@
         </div>
       </div>
     </main>
+
+    <section id="resultsPanel" class="results-section" hidden aria-labelledby="resultsTitle">
+      <div class="results-inner">
+        <div class="results-heading">
+          <div>
+            <p class="eyebrow">YOUR CONNECTION</p>
+            <h2 id="resultsTitle">A number with context.</h2>
+            <p id="resultSubline" class="results-subline">Run a test to see how your connection feels in real life.</p>
+          </div>
+          <div class="result-actions">
+            <button id="shareBtn" class="btn-quiet" type="button">Share result</button>
+            <button id="copyBtn" class="btn-pink" type="button">Copy summary</button>
+          </div>
+        </div>
+
+        <div class="result-grid">
+          <article class="result-card result-grade">
+            <p class="metric-label">Connection grade</p>
+            <div class="grade-line"><strong id="gradeValue">—</strong><span id="gradeScore">—</span></div>
+            <p id="gradeCopy" class="result-copy">Your score appears after the test.</p>
+          </article>
+          <article class="result-card">
+            <p class="metric-label">Latency</p>
+            <div class="result-big"><span id="resultPing">—</span><small>ms</small></div>
+            <p id="resultJitter" class="result-copy">Jitter —</p>
+          </article>
+          <article class="result-card">
+            <p class="metric-label">Network context</p>
+            <div class="result-context" id="resultContext">Waiting for a reading.</div>
+            <p class="result-copy">Stored only in this browser when you view history.</p>
+          </article>
+        </div>
+
+        <div class="history-card">
+          <div class="history-heading">
+            <div>
+              <p class="metric-label">LOCAL HISTORY</p>
+              <h3>Recent readings</h3>
+            </div>
+            <button id="clearHistoryBtn" class="text-btn" type="button">Clear history</button>
+          </div>
+          <div id="historyBody" class="history-list">
+            <p class="empty-history">Your readings stay on this device.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="method-section" aria-labelledby="methodTitle">
+      <div class="method-inner">
+        <div>
+          <p class="eyebrow">HOW ZUUP MEASURES</p>
+          <h2 id="methodTitle">Useful, transparent, and yours.</h2>
+        </div>
+        <div class="method-grid">
+          <article><span>01</span><h3>Edge-first</h3><p>Measurements run against Cloudflare’s nearby edge, not an ad-heavy third-party dashboard.</p></article>
+          <article><span>02</span><h3>Live phases</h3><p>Ping, download, and upload are shown as they happen so a bad result is explainable.</p></article>
+          <article><span>03</span><h3>Private by default</h3><p>No account and no server-side result history. Your saved readings remain in your browser.</p></article>
+        </div>
+      </div>
+    </section>
 
     <footer class="site-footer">
       <div class="footer-grid-bg"></div>

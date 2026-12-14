@@ -16,6 +16,7 @@ const cookieBanner = document.getElementById("cookieBanner");
 const navToggle = document.querySelector(".nav-toggle");
 const navLinks = document.getElementById("speed-navigation");
 const modeButtons = document.querySelectorAll("[data-test-mode]");
+const heroGoBtn = document.getElementById("heroGoBtn");
 const modeHint = document.getElementById("modeHint");
 const resultsPanel = document.getElementById("resultsPanel");
 const resultSubline = document.getElementById("resultSubline");
@@ -419,6 +420,7 @@ clearHistoryBtn.addEventListener("click", () => {
 });
 
 goBtn.addEventListener("click", runTest);
+heroGoBtn?.addEventListener("click", runTest);
 setGauge(0);
 loadTrace();
 renderHistory();

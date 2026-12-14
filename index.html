@@ -35,12 +35,13 @@
       </nav>
     </header>
 
-    <main id="main" class="hero">
+    <main id="main">
+      <section class="hero" data-enter aria-labelledby="heroTitle">
       <div class="hero-inner">
         <div class="hero-copy">
           <p class="eyebrow">ZUUP / CONNECTION LAB</p>
-          <h1>
-            Know your <span class="accent">signal.<svg viewBox="0 0 220 28" aria-hidden="true"><path d="M4 16c28-14 52 10 78 0s50-16 78 2 40 6 56-6" fill="none" stroke="#FF3D7F" stroke-width="5" stroke-linecap="round"/></svg></span>
+          <h1 id="heroTitle">
+            Know your <span class="accent">connection speed.<svg viewBox="0 0 220 28" aria-hidden="true"><path d="M4 16c28-14 52 10 78 0s50-16 78 2 40 6 56-6" fill="none" stroke="#FF3D7F" stroke-width="5" stroke-linecap="round"/></svg></span>
           </h1>
           <p class="lede">
             A clean read on your connection, measured from the edge. No account, no ad pixels, no mystery dashboard.
@@ -50,6 +51,7 @@
             <span><b>02</b> Download</span>
             <span><b>03</b> Upload</span>
           </div>
+          <button id="heroGoBtn" class="hero-cta" type="button">Run the test <span aria-hidden="true">→</span></button>
         </div>
 
         <div class="test-panel">
@@ -76,14 +78,17 @@
             <div class="metric">
               <div class="metric-label">Ping</div>
               <div class="metric-value"><span id="pingVal">—</span> <span class="metric-unit">ms</span></div>
+              <span class="metric-spark spark-ping" aria-hidden="true"></span>
             </div>
             <div class="metric">
               <div class="metric-label">Download</div>
               <div class="metric-value"><span id="downVal">—</span> <span class="metric-unit">Mbps</span></div>
+              <span class="metric-spark spark-down" aria-hidden="true"></span>
             </div>
             <div class="metric">
               <div class="metric-label">Upload</div>
               <div class="metric-value"><span id="upVal">—</span> <span class="metric-unit">Mbps</span></div>
+              <span class="metric-spark spark-up" aria-hidden="true"></span>
             </div>
           </div>
           <div class="meta-row">
@@ -92,6 +97,7 @@
           </div>
         </div>
       </div>
+      </section>
     </main>
 
     <section id="resultsPanel" class="results-section" hidden aria-labelledby="resultsTitle">
@@ -152,6 +158,14 @@
           <article><span>02</span><h3>Live phases</h3><p>Ping, download, and upload are shown as they happen so a bad result is explainable.</p></article>
           <article><span>03</span><h3>Private by default</h3><p>No account and no server-side result history. Your saved readings remain in your browser.</p></article>
         </div>
+        <div class="method-diagram" aria-label="Three-stage connection measurement diagram">
+          <span class="diagram-node">Your browser</span>
+          <span class="diagram-line" aria-hidden="true"></span>
+          <span class="diagram-node diagram-node-live">Zuup edge</span>
+          <span class="diagram-line" aria-hidden="true"></span>
+          <span class="diagram-node">Live result</span>
+        </div>
+        <a class="btn-pink method-action" href="#goBtn">Run a connection test <span aria-hidden="true">→</span></a>
       </div>
     </section>
 
@@ -162,7 +176,6 @@
           <div>
             <img class="footer-logo" src="assets/zuup-mark.png" alt="Zuup Logo" loading="lazy" />
             <p class="tagline">Where you get your chance.</p>
-            <p class="phone">+91 11368172199</p>
             <div class="socials">
               <a href="https://github.com/jagrit0711" aria-label="GitHub" target="_blank" rel="noopener noreferrer">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
@@ -193,7 +206,7 @@
           <div class="footer-col">
             <h4>Ecosystem</h4>
             <ul>
-              <li><a href="https://zuup.dev/empower">Empower</a></li>
+              <li><a href="https://zuup.dev/empower">Programs</a></li>
               <li><a href="https://zuup.dev/events">Events</a></li>
               <li><a href="https://zuup.dev/saas">SaaS</a></li>
               <li><a href="https://zuup.dev/moza">Theming Centre</a></li>
@@ -244,7 +257,7 @@
         </p>
         <h3>Our Community (Ages 15–25)</h3>
         <p>Zuup is built for the youth. Our core target audience is between 15 and 25 years old. Because a massive portion of our community consists of minors, we take privacy incredibly seriously.</p>
-        <p>We are deeply committed to creating a safe, empowering, and secure environment for young builders, hackers, and creators to thrive without worrying about their personal data being exploited.</p>
+        <p>We are deeply committed to creating a safe, supportive, and secure environment for young builders, hackers, and creators to thrive without worrying about their personal data being exploited.</p>
         <h3>Media &amp; Event Photography</h3>
         <p>We document our hackathons, workshops, and events because we want to showcase the incredible things you build.</p>
         <p>By registering for and attending Zuup events, you acknowledge and agree that:</p>

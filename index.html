@@ -10,12 +10,49 @@
     />
     <link rel="canonical" href="https://speed.zuup.dev/" />
     <meta name="robots" content="index,follow,max-image-preview:large" />
+    <meta name="author" content="Zuup" />
+    <meta name="theme-color" content="#07090e" />
+    <meta name="application-name" content="Zuup Speed Test" />
     <meta property="og:title" content="Zuup Speed Test" />
     <meta property="og:description" content="A fast, privacy-aware connection test from Zuup." />
     <meta property="og:url" content="https://speed.zuup.dev/" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Zuup" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:image" content="https://speed.zuup.dev/assets/zuup-logo.png" />
+    <meta property="og:image:alt" content="Zuup Speed Test" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Zuup Speed Test" />
+    <meta name="twitter:description" content="Measure ping, download, upload, and jitter from the nearby Cloudflare edge." />
+    <meta name="twitter:image" content="https://speed.zuup.dev/assets/zuup-logo.png" />
+    <link rel="preconnect" href="https://speed.cloudflare.com" crossorigin />
+    <link rel="dns-prefetch" href="//speed.cloudflare.com" />
     <link rel="icon" href="assets/zuup-logo.png" />
     <link rel="stylesheet" href="css/styles.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Zuup Speed Test",
+        "url": "https://speed.zuup.dev/",
+        "description": "A privacy-aware browser speed test for ping, download, upload, and jitter using the nearby Cloudflare edge.",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript and a modern browser",
+        "isAccessibleForFree": true,
+        "publisher": {
+          "@type": "Organization",
+          "name": "Zuup",
+          "url": "https://zuup.dev/"
+        },
+        "featureList": [
+          "Ping and jitter measurement",
+          "Download and upload speed measurement",
+          "Quick and deep test modes",
+          "Private local result history"
+        ]
+      }
+    </script>
     <script>document.documentElement.classList.add("m-enter");</script>
   </head>
   <body>
@@ -23,7 +60,7 @@
     <header class="site-header">
       <nav class="nav" aria-label="Primary">
         <a class="brand" href="https://zuup.dev" target="_blank" rel="noopener">
-          <img src="assets/zuup-mark.png" alt="Zuup" />
+          <img src="assets/zuup-mark.png" width="186" height="257" alt="Zuup" />
           <span class="brand-tag">speed</span>
         </a>
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="speed-navigation">Menu</button>
@@ -179,7 +216,7 @@
       <div class="footer-inner">
         <div class="footer-top">
           <div>
-            <img class="footer-logo" src="assets/zuup-mark.png" alt="Zuup Logo" loading="lazy" />
+            <img class="footer-logo" src="assets/zuup-mark.png" width="186" height="257" alt="Zuup Logo" loading="lazy" />
             <p class="tagline">Where you get your chance.</p>
             <div class="socials">
               <a href="https://github.com/jagrit0711" aria-label="GitHub" target="_blank" rel="noopener noreferrer">

@@ -176,9 +176,9 @@ button {
   max-width: 76rem;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(0, .8fr) minmax(28rem, 1.2fr);
+  grid-template-columns: minmax(26rem, .82fr) minmax(34rem, 1.18fr);
   align-items: start;
-  gap: clamp(2rem, 6vw, 7rem);
+  gap: clamp(2.5rem, 5vw, 6rem);
 }
 
 .hero-copy { min-width: 0; padding: 1rem 0; }
@@ -253,7 +253,7 @@ button {
   border: 1px solid rgba(255,255,255,.12);
   background: #0c0f17;
   border-radius: 1.5rem;
-  padding: 1.25rem;
+  padding: 1.35rem;
   box-shadow: 0 28px 80px rgba(0,0,0,.3), inset 0 1px rgba(255,255,255,.06);
 }
 
@@ -351,7 +351,7 @@ button {
   max-width: 48rem;
   margin: 1rem auto 0;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem;
 }
 
@@ -882,7 +882,6 @@ body.modal-open {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-  }
   }
 
   .footer-top {

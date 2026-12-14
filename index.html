@@ -151,14 +151,18 @@
       <div class="method-inner">
         <div>
           <p class="eyebrow">HOW ZUUP MEASURES</p>
-          <h2 id="methodTitle">Useful, transparent, and yours.</h2>
+          <h2 id="methodTitle">Connection testing, explained.</h2>
         </div>
         <div class="method-grid">
-          <article><span>01</span><h3>Edge-first</h3><p>Measurements run against Cloudflare’s nearby edge, not an ad-heavy third-party dashboard.</p></article>
-          <article><span>02</span><h3>Live phases</h3><p>Ping, download, and upload are shown as they happen so a bad result is explainable.</p></article>
-          <article><span>03</span><h3>Private by default</h3><p>No account and no server-side result history. Your saved readings remain in your browser.</p></article>
+          <article><span>01</span><h3>Edge routing</h3><p>Measurements run against Cloudflare’s nearby edge, not an ad-heavy third-party dashboard.</p></article>
+          <article><span>02</span><h3>Test phases</h3><p>Ping, download, and upload are shown as they happen so a bad result is explainable.</p></article>
+          <article><span>03</span><h3>Local history</h3><p>No account and no server-side result history. Your saved readings remain in your browser.</p></article>
         </div>
         <div class="method-diagram" aria-label="Three-stage connection measurement diagram">
+          <svg class="method-visual" data-visual viewBox="0 0 120 36" role="img" aria-label="A measurement pulse moving between three stages">
+            <path d="M8 18h31l7-10 9 20 7-10h50" fill="none" stroke="#ff3d7f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="8" cy="18" r="3" fill="#5df39c" /><circle cx="112" cy="18" r="3" fill="#ff3d7f" />
+          </svg>
           <span class="diagram-node">Your browser</span>
           <span class="diagram-line" aria-hidden="true"></span>
           <span class="diagram-node diagram-node-live">Zuup edge</span>
